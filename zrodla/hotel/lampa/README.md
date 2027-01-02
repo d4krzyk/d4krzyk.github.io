@@ -9,3 +9,5 @@ Lampa dla postaci na noc i do ciemnych miejsc. Na stronie jej jeszcze nie ma.
 - `prz.cjs`: przechył lampy na pasku w staniu, chodzie, biegu i po zatrzymaniu (w staniu ma się uspokoić).
 - `z.cjs`: zrzuty.
 - `gladko.cjs`: płynność lewej ręki przy odkładaniu i zdejmowaniu lampy w staniu, chodzie i biegu (bez skoków prędkości).
+- `kol.cjs pasek` albo `kol.cjs reka` mierzy tylko jedną część (szybciej, można uruchomić obie naraz).
+- `bez.js`: `bezKurtki()` chowa w podglądzie kurtkę, żeby obejrzeć pasek i szlufki.
