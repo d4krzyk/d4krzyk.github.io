@@ -95,7 +95,7 @@ const zrob=()=>{ const G=new THREE.Group(), kor=new THREE.Group(), FK=siatka(), 
  return {G,kor,poloz,hak:h,po,sn,ile:FK.length+FP.length}; };
 // ---- stan: tryb 0 zgaszona przy pasku, 1 dookoła, 2 snop
 const niesie=(L,RUCH,POST)=>{ const e=(x,y,z,o='YXZ')=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x/57.2958,y/57.2958,z/57.2958,o)), sm=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); }, lp=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k), Un=V(.342,-.940,0).normalize(), Nn=V(.940,.342,0).normalize(), W0=RUCH.P[18].clone().sub(RUCH.P[8]), M=new THREE.Matrix4(), M1=new THREE.Matrix4();
- const S={ile:0,patrz:true,tryb:1,pas:0,jl:1,js:0,un:0,un0:0,czas:0,co:9,x:null,v:V(0,0,0),p:V(0,0,0),a:0,va:0,f:0,vf:0,g:V(0,0,0),yaw:0,auto:true,kod:{},bark:1};
+ const S={ile:0,patrz:true,tryb:1,pas:0,jl:1,js:0,un:0,uc:0,uv:0,tu:-1,za:4,zn:1,am:1,ro:0,rv:0,rg:0,co:9,x:null,v:V(0,0,0),p:V(0,0,0),a:0,va:0,f:0,vf:0,g:V(0,0,0),yaw:0,kod:{},bark:1};
  // dłoń ściska uchwyt: palce zgięte, kciuk od przodu
  const chwyt=(q,k=1)=>{ q[18]=q[8].clone().multiply(e(0,0,-98*k)); q[20]=q[8].clone().multiply(new THREE.Quaternion().setFromAxisAngle(Un,38/57.3*k)); return q; };
  const reka=(p,T,lok,kd,kn)=>{ const q=p.q.map(a=>a.clone()); RUCH.reka(q,p.root,1,T,V(...lok),null,V(...kd).normalize(),V(...kn).normalize()); chwyt(q); return {q,j:RUCH.stawy(q,1)}; };
@@ -130,23 +130,28 @@ const niesie=(L,RUCH,POST)=>{ const e=(x,y,z,o='YXZ')=>new THREE.Quaternion().se
  const OBW=a=>{ a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))*57.2958; const T=[[90,1.02],[120,1.07],[135,1.02],[145,1.0],[155,.89],[165,.82],[180,.77]]; if(a<=90) return 1.02; for(let i=1;i<T.length;i++) if(a<=T[i][0]) return lin(a,T[i-1][0],T[i][0],T[i-1][1],T[i][1]); return .77; };
  const RU0=.133, RU1=.172;
  S.krok=(p,P,dt,cz)=>{ const q=p.q.map(a=>a.clone()); p={...p,q}; const W=RUCH.pozycje(p.root,q); let sh=W[6]; const b=sm(0,1,P.bi), w=sm(0,1,P.w)*(1-b), c=Math.cos(P.f*2*Math.PI-.38), z=sm(0,1,P.mz);
-  // rozglądanie: w spokojnym staniu co kilkanaście sekund unosi lampę na parę sekund
-  const spok=P.v<.02&&!P.ob&&P.mz<=0; if(S.auto){ S.czas=spok&&S.tryb?S.czas+dt:0; S.un0=S.czas%15>6&&S.czas%15<10.5?1:0; } const cu=spok&&S.tryb?S.un0:0; S.un+=Math.sign(cu-S.un)*Math.min(Math.abs(cu-S.un),dt/(cu?.95:.75)); const un=sm(0,1,S.un);
-  const cp=S.tryb?0:1; S.pas+=Math.sign(cp-S.pas)*Math.min(Math.abs(cp-S.pas),dt/WID(b)); if(S.pas>0&&S.pas<1&&!S.tryb) P.st=Math.min(P.st,5); const wr=S.pas<.52; S.trz=sm(.15,.35,S.pas)*(1-sm(.60,.75,S.pas));
+  // ruch postojowy: po chwili spokojnego stania unosi lampę, rozgląda się z nią na boki i opuszcza; potem co kilkanaście sekund. Nie wchodzi w drogę
+  // zegarkowi, poprawianiu grzywki, nudzie ani drzemce. Uniesienie (un) i kierunek (ro) to sprężyny, więc zaczyna i przerywa się płynnie z każdej pozy
+  const ZA=P.ZA, bz=ZA?ZA.bez:0, zg=bz%RUCH.ZC-RUCH.ZO, spok=P.v<.02&&!P.ob&&!P.tr.length&&P.mz<=0&&P.ha<=0&&P.bi<=0&&S.tryb>0&&S.pas<=0&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!spok){ S.tu=-1; S.za=3.5+Math.random()*1.5; } else if(S.tu<0){ S.za-=dt; if(S.za<=0&&!(zg>-7.5&&zg<6.5)&&(!ZA||ZA.tg<0)&&bz<110&&!(bz>52&&bz<68)){ S.tu=0; S.zn=Math.random()<.5?1:-1; S.am=.85+Math.random()*.3; } } else if((S.tu+=dt)>6.1){ S.tu=-1; S.za=9+Math.random()*7; }
+  { const t=S.tu, cu=t>=0?1:0, kr=t<0?0:sm(.7,1.9,t)-2*sm(2.5,4.1,t)+sm(4.7,5.9,t), w0=cu?5.2:6.4, n=Math.max(1,Math.ceil(dt/.01)), d=dt/n; for(let i=0;i<n;i++){ S.uc+=(cu-S.uc)*(1-Math.exp(-9*d)); S.uv+=((S.uc-S.un)*w0*w0-S.uv*2*w0)*d; S.un+=S.uv*d; S.rv+=((kr*S.zn*S.am-S.ro)*36-S.rv*12)*d; S.ro+=S.rv*d; S.rg+=(S.ro-S.rg)*(1-Math.exp(-5*d)); } if(!cu&&S.un<.001&&Math.abs(S.uv)<.01) S.un=S.uv=0; } const un=Math.min(1,Math.max(0,S.un));
+  const cp=S.tryb?0:1; S.pas+=Math.sign(cp-S.pas)*Math.min(Math.abs(cp-S.pas),dt/WID(b)*Math.max(0,1-1.6*un)); if(S.pas>0&&S.pas<1&&!S.tryb) P.st=Math.min(P.st,5); const wr=S.pas<.52; S.trz=sm(.15,.35,S.pas)*(1-sm(.60,.75,S.pas));
   // gdzie jest dłoń względem barku: stanie, chód, bieg (łokieć zgięty, lampa blisko boku i prawie nieruchoma), zadyszka
   let T=[.168,-.442,.035]; T=lp(T,[.178,-.432,.050-.050*c],w); T=lp(T,[.208,-.366,.150-.040*c],b); T=lp(T,[.215,-.41,.13],z);
   let kd=lp([.05,-1,.03],[.05,-1,.14-.08*c],w), kn=[1,.08,.05]; kd=lp(kd,[.05,-.93,.36],b); kd=lp(kd,[.05,-1,.1],z); const lok=lp([.35,-.1,-1],[.42,-.1,-1],b);
   // spojrzenie na pasek: przy pierwszych razach zawsze, potem tylko czasem (wtedy trafia już z pamięci)
   if((S.tryb===0)!==S.byl0){ if(S.byl0!==undefined){ S.ile++; S.patrz=S.ile<=2||Math.random()<.5; } S.byl0=S.tryb===0; }
   const lw=S.patrz?sm(.03,.26,S.pas)*(1-sm(.66,.90,S.pas)):0; S.lw=lw; if(lw>0){ const ob=(y,x)=>e(0,y*lw,0).multiply(e(x*lw,0,0)), kl=e(0,15*lw,0), g1=e(0,9*lw,0); q[1]=g1.multiply(q[1]); for(const n of [2,6,7,8,9,10,11,18,19,20,21]) q[n]=kl.clone().multiply(q[n]); q[3]=ob(34,10).multiply(q[3]); for(const n of [4,5]) q[n]=ob(84,26).multiply(q[n]); W.splice(0,W.length,...RUCH.pozycje(p.root,q)); sh=W[6]; }
+  // rozglądanie: najpierw głowa, za nią ręka z lampą i trochę tułów
+  if(un>0){ const o=(a,x=0)=>e(0,a*un,0).multiply(e(x*un,0,0)), A=S.rg*9, Gk=S.ro*27; q[1]=o(A*.5).multiply(q[1]); for(const n of [2,6,7,8,9,10,11,18,19,20,21]) q[n]=o(A).multiply(q[n]); q[3]=o(A+(Gk-A)*.35).multiply(q[3]); for(const n of [4,5]) q[n]=o(Gk,-2).multiply(q[n]); W.splice(0,W.length,...RUCH.pozycje(p.root,q)); sh=W[6]; }
   const org=RUCH.stawy(q,1), N=reka(p,V(sh.x+T[0],sh.y+T[1],sh.z+T[2]),lok,kd,kn); let j=N.j;
-  if(un>0){ const o=Math.sin(cz*1.1)*.05, R=reka(p,V(sh.x+.075+o,sh.y+.075,sh.z+.345),[.85,-.75,-.1],[-.18,.10,1],[-.1,1,-.10]); j=RUCH.mixSt(j,R.j,un); q[4]=e(0,(-4+o*260)*un,0).multiply(q[4]); q[5]=e(0,(-4+o*260)*un,0).multiply(q[5]); }
   // pasek: kółko szlufki jedzie z miednicą
   const qm=q[0], zM=v=>v.clone().sub(RUCH.P[0]).applyQuaternion(qm).add(p.root), kA=zM(KOLKO), kr=RAD.clone().applyQuaternion(qm), ks=STY.clone().applyQuaternion(qm); fizyka(kA,ks,kr,W,P,dt);
   if(S.pas<=0) S.cg=null; if(S.pas>0){ const u=S.pas, cel=S.lp.clone().add(V(0,GY-.004,0)).sub(kA), cg=(S.cg=S.cg?S.cg.lerp(cel,1-Math.exp(-dt*11)):cel).clone().add(kA), kdp=[-.10*kr.x,-1,-.10*kr.z], knp=[kr.x,.12,kr.z], lp_=[.55,.05,-1]; let Tt=cg.clone().add(V(.02,.10,0)), R=null; for(let i=0;i<2;i++){ R=reka(p,Tt,lp_,kdp,knp); const X=RUCH.pozycje(p.root,R.q); Tt.add(cg.clone().sub(chw(X[8],R.q[8]))); } R=reka(p,Tt,lp_,kdp,knp);
    // droga dłoni idzie łukiem dookoła biodra: kąt i odległość od osi ciała osobno, więc nie przecina ciała. Zaczyna się tam, gdzie ręka akurat jest,
    // a kończy w zwykłym ruchu (stanie, chód, bieg), którego przypięta lampa w niczym nie zmienia
    const T0=V(sh.x+T[0],sh.y+T[1],sh.z+T[2]), T1=W[8].clone(), pop=u<.52, kk=pop?sm(.02,.42,u):1-sm(.62,.97,u), O=W[0], bi=x=>[Math.atan2(x.x-O.x,x.z-O.z),Math.hypot(x.x-O.x,x.z-O.z),x.y], Z0=bi(pop?T0:T1), Z1=bi(Tt), zk=lp(Z0,Z1,kk), rr=zk[1]+.07*Math.sin(Math.PI*kk), Tk=V(O.x+Math.sin(zk[0])*rr,zk[2],O.z+Math.cos(zk[0])*rr), D0=pop?[lok,kd,kn]:[[.35,-.1,-1],[.05,-1,.05],[1,.08,.05]], Rk=reka(p,Tk,lp(D0[0],lp_,kk),lp(D0[1],kdp,kk),lp(D0[2],knp,kk)); j=pop?Rk.j:RUCH.mixSt(Rk.j,org,sm(.66,1,u)); }
+  if(un>0&&wr){ const a=S.rg*21/57.2958, x=.075, zz=.345, R=reka(p,V(sh.x+x*Math.cos(a)+zz*Math.sin(a),sh.y+.075+Math.sin(cz*1.7)*.004,sh.z-x*Math.sin(a)+zz*Math.cos(a)),[.85,-.75,-.1],[-.18+Math.sin(a),.10,Math.cos(a)],[-.1,1,-.10]); j=RUCH.mixSt(j,R.j,un); }
   const pal=[q[18].clone(),q[20].clone()].map((x,i)=>q[8].clone().invert().multiply(x)); RUCH.naStawy(q,1,j); chwyt(q); if(!wr){ const u=sm(.56,.70,S.pas); [18,20].forEach((n,i)=>q[n].slerp(q[8].clone().multiply(pal[i]),u)); }
   // uchwyt leży w zgięciu palców; lampa wisi na nim jak wahadło: na boki luźno, w przód i w tył przytrzymuje ją dłoń
   const X=RUCH.pozycje(p.root,q), R=q[8], g=chw(X[8],R), os=V(0,0,1).applyQuaternion(R), H=g;

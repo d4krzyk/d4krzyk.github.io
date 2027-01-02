@@ -31,3 +31,4 @@ z("{const b=przyc('czas','Jak w grze'","const sw=i=>{SWJ=i;nastroj(e===1?i:0);na
 z("let e=1,KD=null","let SWJ=1,e=1,KD=null"); z("naci('czas',e);brud=true}","naci('czas',e);sw(SWJ)}")
 z('<div id="czas" role="group" aria-label="Oś czasu"></div>','<div id="swi" role="group" aria-label="Światło"></div><div id="czas" role="group" aria-label="Oś czasu"></div>'); z("window.__ru={idz,","window.__ru={idz,sw,")
 open(P_+'index.html','w').write(a)
+exec(open(S+'rz/menu_l.py').read())
