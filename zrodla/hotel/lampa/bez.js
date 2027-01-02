@@ -1,0 +1,2 @@
+// podgląd bez kurtki: zwija trójkąty leżące dalej od osi niż pasek
+window.bezKurtki=()=>{const a=__l.POST.geometry.attributes,p=a.position,n=p.count;for(let t=0;t<n;t+=3){let c=0;for(let j=0;j<3;j++){const x=p.getX(t+j),y=p.getY(t+j),z=p.getZ(t+j),k=a.bk.getZ(t+j)>.5?a.bk.getY(t+j):a.bk.getX(t+j);if(y>1.03&&y<1.45&&(k>=32&&k<=44||((k===0||k===1||k===2)&&Math.hypot(x,z)>.1335)))c++}if(c===3)for(let j=1;j<3;j++)p.setXYZ(t+j,p.getX(t),p.getY(t),p.getZ(t))}p.needsUpdate=true}
