@@ -8,3 +8,4 @@ Lampa dla postaci na noc i do ciemnych miejsc. Na stronie jej jeszcze nie ma.
 - `kol.cjs`: odstęp lampy od ciała w każdym ruchu (ma nie schodzić poniżej ok. −1 cm), a przy pasku także od kurtki i lewej ręki.
 - `prz.cjs`: przechył lampy na pasku w staniu, chodzie, biegu i po zatrzymaniu (w staniu ma się uspokoić).
 - `z.cjs`: zrzuty.
+- `gladko.cjs`: płynność lewej ręki przy odkładaniu i zdejmowaniu lampy w staniu, chodzie i biegu (bez skoków prędkości).
